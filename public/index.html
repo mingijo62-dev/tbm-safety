@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TBM 중대재해 사례 교육</title>
+  <meta name="description" content="주차별 중대재해 발생 알림 교육자료 — TBM(작업 전 안전점검회의)용" />
+  <meta name="theme-color" content="#14213d" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><path d='M32 4 62 58H2Z' fill='%23ffb703' stroke='%2314213d' stroke-width='4' stroke-linejoin='round'/><rect x='29' y='22' width='6' height='20' rx='3' fill='%2314213d'/><circle cx='32' cy='49' r='3.5' fill='%2314213d'/></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 62 58H2Z" fill="#ffb703" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><rect x="29" y="22" width="6" height="20" rx="3" fill="#14213d"/><circle cx="32" cy="49" r="3.5" fill="#14213d"/></svg>
+      <span><strong>TBM 중대재해 사례</strong><small>작업 전 안전점검회의 교육자료</small></span>
+    </a>
+    <div class="topbar-actions">
+      <label class="week-select">
+        <span class="sr-only">주차 선택</span>
+        <select id="weekSelect"></select>
+      </label>
+      <button class="btn btn-primary" id="tbmBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        TBM 시작
+      </button>
+    </div>
+  </header>
+
+  <main id="app" tabindex="-1"></main>
+
+  <footer class="site-footer">
+    <p>포스터 출처: 고용노동부 「중대재해 발생 알림」(공공누리). 본 자료는 동종·유사 재해 예방을 위한 교육 목적이며 실제 사고 내용과 다를 수 있습니다.</p>
+    <p id="footerOrg"></p>
+  </footer>
+
+  <!-- TBM 발표 모드 -->
+  <div class="tbm" id="tbm" hidden role="dialog" aria-modal="true" aria-label="TBM 발표 모드">
+    <div class="tbm-top">
+      <span class="tbm-progress" id="tbmProgress"></span>
+      <div class="tbm-bar"><i id="tbmBar"></i></div>
+      <button class="tbm-icon" id="tbmFs" type="button" title="전체화면 (F)" aria-label="전체화면">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </button>
+      <button class="tbm-icon" id="tbmClose" type="button" title="닫기 (Esc)" aria-label="닫기">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="tbm-stage" id="tbmStage"></div>
+    <button class="tbm-nav prev" id="tbmPrev" type="button" aria-label="이전">‹</button>
+    <button class="tbm-nav next" id="tbmNext" type="button" aria-label="다음">›</button>
+  </div>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <img alt="" id="lightboxImg" />
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
