@@ -231,6 +231,7 @@
           <div class="ts-counts">${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([t, n]) =>
             `<span class="badge tone-${tone(t)}">${esc(t)} ${n}건</span>`).join("")}</div>
           <p class="ts-hint">→ 키 또는 화면을 넘겨 시작하세요</p>
+          <span class="ts-logo"><img src="hansol-logo.png" alt="한솔제지" /></span>
         </div>`;
     } else if (s.kind === "case") {
       const c = s.c, t = tone(c.type);

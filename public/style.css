@@ -48,7 +48,11 @@ img { max-width: 100%; display: block; }
   background: var(--navy); color: #fff;
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; min-width: 0; }
-.brand-mark { width: 34px; height: 34px; flex: none; color: var(--navy); }
+.logo-badge { flex: none; display: inline-flex; align-items: center; background: #fff; border-radius: 8px; padding: 6px 10px; }
+.logo-badge img { height: 22px; width: auto; }
+.brand > span:not(.logo-badge) { padding-left: 12px; border-left: 1px solid rgba(255,255,255,.22); }
+.ts-logo { position: absolute; left: clamp(16px, 6vw, 96px); bottom: 28px; background: #fff; border-radius: 10px; padding: 8px 14px; }
+.ts-logo img { height: 28px; width: auto; }
 .brand span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
 .brand strong { font-size: 17px; letter-spacing: -.01em; }
 .brand small { font-size: 12px; opacity: .7; white-space: nowrap; }
@@ -251,6 +255,9 @@ body.tbm-open { overflow: hidden; }
   #app { padding: 16px 16px 40px; }
   .brand small { display: none; }
   .brand strong { font-size: 15px; }
+  .logo-badge img { height: 18px; }
+  .brand > span:not(.logo-badge) { padding-left: 10px; }
+  .ts-logo { display: none; }
   .topbar { flex-wrap: wrap; }
   .topbar-actions { width: 100%; }
   .week-select { flex: 1; } .week-select select { width: 100%; }
