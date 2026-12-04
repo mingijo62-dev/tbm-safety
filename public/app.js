@@ -6,7 +6,7 @@
   const weekSelect = $("#weekSelect");
   const state = { weeks: [], week: null, filter: "전체", cache: {} };
 
-  const TYPE_TONE = { 추락: "fall", 떨어짐: "fall", 부딪힘: "hit", 충돌: "hit", 맞음: "drop", 낙하: "drop", 무너짐: "collapse", 붕괴: "collapse", 끼임: "caught", 감전: "elec", 화재: "fire", 폭발: "fire", 질식: "gas", 중독: "gas" };
+  const TYPE_TONE = { 추락: "fall", 떨어짐: "fall", 부딪힘: "hit", 충돌: "hit", 맞음: "drop", 낙하: "drop", 무너짐: "collapse", 붕괴: "collapse", 끼임: "caught", 깔림: "tip", 뒤집힘: "tip", 감전: "elec", 화재: "fire", 폭발: "fire", 질식: "gas", 중독: "gas" };
   const tone = (t = "") => { for (const k in TYPE_TONE) if (t.includes(k)) return TYPE_TONE[k]; return "etc"; };
   const shortType = (t = "") => t.replace(/\(.*\)/, "").trim() || t;
   const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -66,7 +66,7 @@
         </div>
         <div class="stats">
           <div class="stat"><b>${week.cases.length}</b><span>발생 사례</span></div>
-          ${top ? `<div class="stat stat-${tone(top[0])}"><b>${top[1]}</b><span>최다 유형 · ${esc(top[0])}</span></div>` : ""}
+          ${top ? `<div class="stat stat-${tone(top[0])} tone-${tone(top[0])}"><b>${top[1]}</b><span>최다 유형 · ${esc(top[0])}</span></div>` : ""}
           <div class="stat"><b>${new Set(week.cases.map(c => c.industry)).size}</b><span>업태 수</span></div>
         </div>
       </section>

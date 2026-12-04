@@ -50,6 +50,8 @@ def main():
     ap.add_argument("--week", help="주차 ID (기본: 실행일 기준)")
     ap.add_argument("--date", help="기준일 YYYY-MM-DD (기본: 오늘, 한국시간)")
     ap.add_argument("--max-pages", type=int, default=5)
+    ap.add_argument("--from-no", type=int, help="과거분 보충용: 이 번호부터 (상태 파일 무시)")
+    ap.add_argument("--to-no", type=int, help="과거분 보충용: 이 번호까지")
     args = ap.parse_args()
 
     today = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(KST).date()
@@ -61,6 +63,10 @@ def main():
 
     state = json.loads(STATE.read_text(encoding="utf-8"))
     last_no = int(state["lastNo"])
+    upper = None
+    if args.from_no:
+        last_no, upper = args.from_no - 1, args.to_no
+        args.max_pages = max(args.max_pages, 10)
 
     new = []
     for page in range(1, args.max_pages + 1):
@@ -68,7 +74,7 @@ def main():
         if not rows:
             break
         for x in rows:
-            if x["imprtnDsstrSirnNo"] > last_no:
+            if x["imprtnDsstrSirnNo"] > last_no and (upper is None or x["imprtnDsstrSirnNo"] <= upper):
                 new.append(x)
         if min(x["imprtnDsstrSirnNo"] for x in rows) <= last_no:
             break

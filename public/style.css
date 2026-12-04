@@ -18,6 +18,7 @@
   --elec: #0277bd;   --elec-bg: #e1f1fb;
   --fire: #d32f2f;   --fire-bg: #fde4e4;
   --gas: #2e7d32;    --gas-bg: #e3f3e4;
+  --tip: #00838f;   --tip-bg: #e0f4f5;
   --etc: #546e7a;    --etc-bg: #e8eef1;
   color-scheme: light;
 }
@@ -90,6 +91,7 @@ img { max-width: 100%; display: block; }
 }
 .stat b { display: block; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .stat span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.stat[class*="stat-"] b { color: var(--c); }
 .stat-fall b { color: var(--fall); } .stat-hit b { color: var(--hit); } .stat-drop b { color: var(--drop); } .stat-collapse b { color: var(--collapse); }
 
 /* ---------- type bar ---------- */
@@ -115,6 +117,7 @@ img { max-width: 100%; display: block; }
 .tone-elec { --c: var(--elec); --cb: var(--elec-bg); }
 .tone-fire { --c: var(--fire); --cb: var(--fire-bg); }
 .tone-gas { --c: var(--gas); --cb: var(--gas-bg); }
+.tone-tip { --c: var(--tip); --cb: var(--tip-bg); }
 .tone-etc { --c: var(--etc); --cb: var(--etc-bg); }
 .seg { background: var(--c); }
 .badge {

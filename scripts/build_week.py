@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
-TYPES = ["추락(떨어짐)", "부딪힘(충돌)", "맞음(낙하)", "무너짐(붕괴)", "끼임(협착)", "깔림(전도)", "감전",
+TYPES = ["추락(떨어짐)", "부딪힘(충돌)", "맞음(낙하)", "무너짐(붕괴)", "끼임(협착)", "깔림·뒤집힘", "감전",
          "화재", "폭발", "질식", "중독", "넘어짐(전도)", "절단·베임", "빠짐(익사)", "기타"]
 REQUIRED = ["poster_file", "title", "datetime", "region", "industry", "summary", "type", "measures", "laws"]
 
@@ -102,8 +102,9 @@ def main():
 
     state_path = ROOT / "scripts" / "kosha_state.json"
     state = json.loads(state_path.read_text(encoding="utf-8"))
-    state["lastNo"] = max(int(state["lastNo"]), int(manifest["max_no"]))
-    state["lastWeek"] = week_id
+    if int(manifest["max_no"]) > int(state["lastNo"]):
+        state["lastNo"] = int(manifest["max_no"])
+        state["lastWeek"] = week_id
     state_path.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
 
     print(f"완료: {data['label']} 사례 {len(cases)}건 등록 (lastNo={state['lastNo']})")
