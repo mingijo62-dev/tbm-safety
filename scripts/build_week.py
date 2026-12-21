@@ -16,7 +16,14 @@ cases.json 형식 (배열, 포스터 순서대로):
     "type": "추락(떨어짐)",
     "measures": ["대책 1", "대책 2"],
     "laws": [{"article": "제42조(추락의 방지)", "items": ["...할 것"]}],
-    "lawSource": "산업안전보건기준에 관한 규칙"
+    "lawSource": "산업안전보건기준에 관한 규칙",
+    "plant": {                                    # 장항공장 적용 설명 (WEEKLY_UPDATE.md 참고)
+      "cause": ["원인 1", "원인 2"],
+      "places": ["장항공장 유사 위험 장소·작업 1", "2"],
+      "checks": ["현장 확인 사항 1", "2", "3"],
+      "asks": ["~하세요 1", "~해 주세요 2"],
+      "message": "한 문장 핵심 메시지"
+    }
   }
 ]
 성공하면 public/data, public/images, weeks.json 을 갱신하고 scripts/kosha_state.json 의 lastNo 를 올립니다.
@@ -36,6 +43,26 @@ REQUIRED = ["poster_file", "title", "datetime", "region", "industry", "summary",
 
 def fail(msg):
     sys.exit(f"[검증 실패] {msg}")
+
+
+PLANT_KEYS = ["cause", "places", "checks", "asks"]
+
+
+def check_plant(i, p):
+    if p is None:
+        fail(f"사례 {i}: 'plant'(장항공장 적용 설명) 값이 없습니다.")
+    for k in PLANT_KEYS:
+        v = p.get(k)
+        if not isinstance(v, list) or not v or not all(isinstance(x, str) and x.strip() for x in v):
+            fail(f"사례 {i}: plant.{k} 는 비어 있지 않은 문자열 배열이어야 합니다.")
+    if not isinstance(p.get("message"), str) or not p["message"].strip():
+        fail(f"사례 {i}: plant.message(핵심 메시지)가 없습니다.")
+
+
+def clean_plant(p):
+    out = {k: [x.strip() for x in p[k]] for k in PLANT_KEYS}
+    out["message"] = p["message"].strip()
+    return out
 
 
 def main():
@@ -68,6 +95,7 @@ def main():
         for l in c["laws"]:
             if not l.get("article") or not l.get("items"):
                 fail(f"사례 {i}: laws 항목에 article/items 가 필요합니다.")
+        check_plant(i, c.get("plant"))
     missing = posters - used
     if missing:
         print(f"[주의] cases.json 에 없는 포스터: {sorted(missing)} (제외된 것으로 처리)")
@@ -87,6 +115,7 @@ def main():
             "laws": [{"article": l["article"].strip(), "items": [x.strip() for x in l["items"]]} for l in c["laws"]],
             "lawSource": c.get("lawSource") or "산업안전보건기준에 관한 규칙",
             "poster": f"images/{week_id}/{fn}",
+            "plant": clean_plant(c["plant"]),
         })
 
     data = {"id": week_id, "label": manifest["label"], "title": "공정회의 중대재해알림 발생 교육자료",

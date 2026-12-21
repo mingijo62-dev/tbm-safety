@@ -10,6 +10,21 @@
   const tone = (t = "") => { for (const k in TYPE_TONE) if (t.includes(k)) return TYPE_TONE[k]; return "etc"; };
   const shortType = (t = "") => t.replace(/\(.*\)/, "").trim() || t;
   const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // 장항공장 적용 설명: 4개 행(원인·유사 위험 장소·현장 확인·당부) + 핵심 메시지
+  const PLANT_ROWS = [
+    ["cause", "사고 핵심 원인"],
+    ["places", "우리 장항공장이라면?", "(유사 위험 장소)"],
+    ["checks", "현장 확인 사항"],
+    ["asks", "안전보건파트", "당부 사항"],
+  ];
+  const plantTable = p => `
+    <div class="plant-table">${PLANT_ROWS.filter(([k]) => p[k]?.length).map(([k, h1, h2]) => `
+      <div class="plant-row plant-${k}">
+        <div class="plant-h">${esc(h1)}${h2 ? `<br/><small>${esc(h2)}</small>` : ""}</div>
+        <ul class="plant-d">${p[k].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+      </div>`).join("")}
+    </div>
+    ${p.message ? `<p class="plant-msg">핵심 메시지 <span aria-hidden="true">▶</span> ${esc(p.message)}</p>` : ""}`;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -162,6 +177,12 @@
             <ol class="measures">${c.measures.map(m => `<li>${esc(m)}</li>`).join("")}</ol>
           </section>
 
+          ${c.plant ? `
+          <section class="block block-plant">
+            <h2>장항공장 적용 설명</h2>
+            ${plantTable(c.plant)}
+          </section>` : ""}
+
           <section class="block">
             <h2>관련 법령 <small>${esc(c.lawSource || "")}</small></h2>
             ${c.laws.map((l, k) => `
@@ -200,7 +221,7 @@
     const sel = getSel(w);
     let cases = includeAll ? w.cases.filter(c => c.no >= fromNo) : w.cases.filter(c => sel.has(c.no));
     if (!cases.length) cases = w.cases;
-    tb.slides = [{ kind: "cover", cases }, ...cases.map(c => ({ kind: "case", c })), { kind: "close", cases }];
+    tb.slides = [{ kind: "cover", cases }, ...cases.flatMap(c => c.plant ? [{ kind: "case", c }, { kind: "plant", c }] : [{ kind: "case", c }]), { kind: "close", cases }];
     tb.i = fromNo && includeAll ? 1 : 0;
     tbm.hidden = false;
     document.body.classList.add("tbm-open");
@@ -215,7 +236,8 @@
 
   function drawTBM() {
     const s = tb.slides[tb.i], w = state.week, total = tb.slides.length;
-    $("#tbmProgress").textContent = s.kind === "case" ? `${tb.i} / ${total - 2}` : s.kind === "cover" ? "시작" : "마무리";
+    const caseList = tb.slides.filter(x => x.kind === "case").map(x => x.c);
+    $("#tbmProgress").textContent = s.c ? `${caseList.indexOf(s.c) + 1} / ${caseList.length}` : s.kind === "cover" ? "시작" : "마무리";
     $("#tbmBar").style.width = `${(tb.i / (total - 1)) * 100}%`;
     $("#tbmPrev").disabled = tb.i === 0;
     $("#tbmNext").disabled = tb.i === total - 1;
@@ -249,16 +271,31 @@
             <p class="ts-law">${c.laws.map(l => esc(l.article.replace(/\s*-.*$/, ""))).join(" · ")} <span>(${esc(c.lawSource || "")})</span></p>
           </div>
         </div>`;
+    } else if (s.kind === "plant") {
+      const c = s.c;
+      stage.innerHTML = `
+        <div class="ts ts-plant">
+          <div class="plant-sheet">
+            <header class="plant-head">
+              <h2><span>[장항공장 적용 설명]</span> ${esc(c.title)}</h2>
+              <img src="hansol-logo.png" alt="한솔제지" />
+            </header>
+            ${plantTable(c.plant)}
+          </div>
+        </div>`;
     } else {
       const byType = {};
+      const msgs = s.cases.filter(c => c.plant?.message);
       s.cases.forEach(c => { const t = shortType(c.type); (byType[t] ||= new Set()); c.measures.forEach(m => byType[t].size < 2 && byType[t].add(m)); });
       stage.innerHTML = `
         <div class="ts ts-close">
           <p class="eyebrow">오늘의 핵심 정리</p>
           <h1>우리 작업장에서도 일어날 수 있습니다</h1>
+          ${msgs.length ? `
+          <ul class="ts-msgs">${msgs.map(c => `<li><span class="badge tone-${tone(c.type)}">${esc(shortType(c.type))}</span>${esc(c.plant.message)}</li>`).join("")}</ul>` : `
           <div class="ts-sum">${Object.entries(byType).map(([t, ms]) => `
             <div class="ts-sum-item tone-${tone(t)}"><span class="badge tone-${tone(t)}">${esc(t)}</span>
-              <ul>${[...ms].map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>`).join("")}</div>
+              <ul>${[...ms].map(m => `<li>${esc(m)}</li>`).join("")}</ul></div>`).join("")}</div>`}
           <p class="ts-chant">작업 전 위험요인 확인! 안전수칙 준수! <b>좋아! 좋아! 좋아!</b></p>
         </div>`;
     }
