@@ -292,6 +292,12 @@ body.tbm-open { overflow: hidden; }
 .plant-msg { margin: 14px 0 0; color: #c00000; font-weight: 800; font-size: 1.05em; }
 .block-plant { border-top: 4px solid #1f4e79; }
 .plant-src { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+details.plant-src summary { cursor: pointer; }
+details.plant-src p { margin: 6px 0 0; line-height: 1.5; }
+.plant-match { margin: 10px 0 0; font-size: 13.5px; color: var(--muted); }
+.match { display: inline-block; font-weight: 700; font-size: 12.5px; border-radius: 999px; padding: 2px 10px; margin-right: 4px; }
+.match-hi { background: #e2efda; color: #2e6b1f; } .match-mid { background: #fff2cc; color: #8a6100; }
+.match-lo { background: #fde4e4; color: #b3261e; } .match-none { background: #e8eef1; color: #455a64; }
 .ts-plant .plant-src { font-size: clamp(11px, min(1vw, 1.7vh), 15px); margin-top: 6px; }
 
 .ts-plant { align-items: center; justify-content: center; }

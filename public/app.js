@@ -17,7 +17,10 @@
     ["checks", "현장 확인 사항"],
     ["asks", "안전보건파트", "당부 사항"],
   ];
-  const plantTable = p => `
+  // 근거 문서명만 추리기: "문서A – '단계' / 위험요인 '...', 문서B – ..." → "문서A, 문서B"
+  const srcDocs = (src = "") => { const m = [...src.matchAll(/(?:^|,\s*)([^,'/–]+?)\s+–\s/g)].map(x => x[1].trim()); return m.length ? m.join(", ") : src; };
+  const MATCH_TONE = { 상: "hi", 중: "mid", 하: "lo", 없음: "none" };
+  const plantTable = (p, slide = false) => `
     <div class="plant-table">${PLANT_ROWS.filter(([k]) => p[k]?.length).map(([k, h1, h2]) => `
       <div class="plant-row plant-${k}">
         <div class="plant-h">${esc(h1)}${h2 ? `<br/><small>${esc(h2)}</small>` : ""}</div>
@@ -25,7 +28,10 @@
       </div>`).join("")}
     </div>
     ${p.message ? `<p class="plant-msg">핵심 메시지 <span aria-hidden="true">▶</span> ${esc(p.message)}</p>` : ""}
-    ${p.source ? `<p class="plant-src">근거: ${esc(p.source)}</p>` : ""}`;
+    ${slide
+      ? (p.source ? `<p class="plant-src">근거: ${esc(srcDocs(p.source))}</p>` : "")
+      : `${p.match ? `<p class="plant-match"><span class="match match-${MATCH_TONE[p.match] || "none"}">작업지도서 적합도 ${esc(p.match)}</span>${p.reason ? ` ${esc(p.reason)}` : ""}</p>` : ""}
+         ${p.source ? `<details class="plant-src"><summary>근거: ${esc(srcDocs(p.source))}</summary><p>${esc(p.source)}</p></details>` : ""}`}`;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -281,7 +287,7 @@
               <h2><span>[장항공장 적용 설명]</span> ${esc(c.title)}</h2>
               <img src="hansol-logo.png" alt="한솔제지" />
             </header>
-            ${plantTable(c.plant)}
+            ${plantTable(c.plant, true)}
           </div>
         </div>`;
     } else {

@@ -65,6 +65,10 @@ def clean_plant(p):
     out["message"] = p["message"].strip()
     if isinstance(p.get("source"), str) and p["source"].strip():
         out["source"] = p["source"].strip()   # AI Atlas 등 근거 문서명
+    if p.get("match") in ("상", "중", "하", "없음"):
+        out["match"] = p["match"]               # 작업지도서 적합도
+    if isinstance(p.get("reason"), str) and p["reason"].strip():
+        out["reason"] = p["reason"].strip()
     return out
 
 
