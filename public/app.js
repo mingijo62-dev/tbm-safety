@@ -24,7 +24,8 @@
         <ul class="plant-d">${p[k].map(x => `<li>${esc(x)}</li>`).join("")}</ul>
       </div>`).join("")}
     </div>
-    ${p.message ? `<p class="plant-msg">핵심 메시지 <span aria-hidden="true">▶</span> ${esc(p.message)}</p>` : ""}`;
+    ${p.message ? `<p class="plant-msg">핵심 메시지 <span aria-hidden="true">▶</span> ${esc(p.message)}</p>` : ""}
+    ${p.source ? `<p class="plant-src">근거: ${esc(p.source)}</p>` : ""}`;
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },

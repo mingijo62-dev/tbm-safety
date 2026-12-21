@@ -22,7 +22,8 @@ cases.json 형식 (배열, 포스터 순서대로):
       "places": ["장항공장 유사 위험 장소·작업 1", "2"],
       "checks": ["현장 확인 사항 1", "2", "3"],
       "asks": ["~하세요 1", "~해 주세요 2"],
-      "message": "한 문장 핵심 메시지"
+      "message": "한 문장 핵심 메시지",
+      "source": "근거 문서 (예: 위험성평가 JSA / SPOOL ROLL 적재 작업방법)"
     }
   }
 ]
@@ -62,6 +63,8 @@ def check_plant(i, p):
 def clean_plant(p):
     out = {k: [x.strip() for x in p[k]] for k in PLANT_KEYS}
     out["message"] = p["message"].strip()
+    if isinstance(p.get("source"), str) and p["source"].strip():
+        out["source"] = p["source"].strip()   # AI Atlas 등 근거 문서명
     return out
 
 
