@@ -50,6 +50,7 @@ def main():
     ap.add_argument("--week", help="주차 ID (기본: 실행일 기준)")
     ap.add_argument("--date", help="기준일 YYYY-MM-DD (기본: 오늘, 한국시간)")
     ap.add_argument("--max-pages", type=int, default=5)
+    ap.add_argument("--overwrite", action="store_true", help="이미 있는 주차 ID 사용 허용")
     ap.add_argument("--from-no", type=int, help="과거분 보충용: 이 번호부터 (상태 파일 무시)")
     ap.add_argument("--to-no", type=int, help="과거분 보충용: 이 번호까지")
     args = ap.parse_args()
@@ -90,6 +91,11 @@ def main():
     if not posts:
         print(f"새 '중대재해 발생 알림' 게시물이 없습니다. (마지막 반영 번호 {last_no}, 제외 {skipped})")
         sys.exit(3)
+
+    if (ROOT / "public" / "data" / f"{week_id}.json").exists() and not args.overwrite:
+        print(f"[중단] {label}({week_id})는 이미 사이트에 있습니다. 수요일이 아닌 날 실행했다면 "
+              f"--week 로 새 주차 ID를 지정하세요. (기존 주차를 바꾸려면 --overwrite)")
+        sys.exit(4)
 
     out = ROOT / "inbox" / week_id
     out.mkdir(parents=True, exist_ok=True)

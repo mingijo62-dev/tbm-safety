@@ -188,7 +188,11 @@
           <section class="block block-plant">
             <h2>장항공장 적용 설명</h2>
             ${plantTable(c.plant)}
-          </section>` : ""}
+          </section>` : `
+          <section class="block block-plant pending">
+            <h2>장항공장 적용 설명</h2>
+            <p class="muted">AI Atlas(장항공장 작업지도서·위험성평가) 확인 전입니다. 안전보건파트 확인 후 추가됩니다.</p>
+          </section>`}
 
           <section class="block">
             <h2>관련 법령 <small>${esc(c.lawSource || "")}</small></h2>

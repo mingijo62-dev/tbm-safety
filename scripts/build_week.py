@@ -50,8 +50,8 @@ PLANT_KEYS = ["cause", "places", "checks", "asks"]
 
 
 def check_plant(i, p):
-    if p is None:
-        fail(f"사례 {i}: 'plant'(장항공장 적용 설명) 값이 없습니다.")
+    if p is None:   # 장항공장 적용 설명은 AI Atlas 결과를 받은 뒤 채움 (없으면 'AI Atlas 확인 전' 표시)
+        return
     for k in PLANT_KEYS:
         v = p.get(k)
         if not isinstance(v, list) or not v or not all(isinstance(x, str) and x.strip() for x in v):
@@ -73,12 +73,14 @@ def clean_plant(p):
 
 
 def main():
-    if len(sys.argv) != 2:
+    if len([a for a in sys.argv if a != "--overwrite"]) != 2:
         fail("사용법: build_week.py inbox/<주차ID>")
-    inbox = Path(sys.argv[1]).resolve()
+    inbox = Path([a for a in sys.argv[1:] if a != "--overwrite"][0]).resolve()
     manifest = json.loads((inbox / "manifest.json").read_text(encoding="utf-8"))
     cases_in = json.loads((inbox / "cases.json").read_text(encoding="utf-8"))
     week_id = manifest["week_id"]
+    if (PUBLIC / "data" / f"{week_id}.json").exists() and "--overwrite" not in sys.argv:
+        fail(f"{week_id} 주차가 이미 사이트에 있습니다. 덮어쓰려면 --overwrite 를 붙이세요.")
 
     posters = {p["poster_file"] for p in manifest["posters"]}
     if not isinstance(cases_in, list) or not cases_in:
@@ -122,8 +124,9 @@ def main():
             "laws": [{"article": l["article"].strip(), "items": [x.strip() for x in l["items"]]} for l in c["laws"]],
             "lawSource": c.get("lawSource") or "산업안전보건기준에 관한 규칙",
             "poster": f"images/{week_id}/{fn}",
-            "plant": clean_plant(c["plant"]),
         })
+        if c.get("plant"):
+            cases[-1]["plant"] = clean_plant(c["plant"])
 
     data = {"id": week_id, "label": manifest["label"], "title": "공정회의 중대재해알림 발생 교육자료",
             "org": "장항공장 안전보건파트", "published": manifest["published"], "source": "안전보건공단 산업안전포털 중대재해 사이렌",

@@ -291,6 +291,8 @@ body.tbm-open { overflow: hidden; }
 .plant-asks .plant-d { background: #fff2cc; }
 .plant-msg { margin: 14px 0 0; color: #c00000; font-weight: 800; font-size: 1.05em; }
 .block-plant { border-top: 4px solid #1f4e79; }
+.block-plant.pending { border-top-color: #b8bec8; }
+.block-plant.pending p { margin: 0; }
 .plant-src { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
 details.plant-src summary { cursor: pointer; }
 details.plant-src p { margin: 6px 0 0; line-height: 1.5; }
